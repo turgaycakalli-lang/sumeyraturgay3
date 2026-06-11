@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Partner } from './types';
 import Login from './components/Login';
-import MapComponent from './components/MapComponent';
 import NotesSection from './components/NotesSection';
 import AlbumSection from './components/AlbumSection';
 import SongSection from './components/SongSection';
@@ -114,7 +113,7 @@ export default function App() {
               Hoş geldin, <span className="font-medium not-italic">{sessionUser}</span> <Sparkles className="w-5 h-5 text-[#A39171] fill-[#A39171]/10" />
             </h1>
             <p className="text-[#2D2926]/70 text-sm font-light max-w-xl">
-              Turgay ve Sümeyra için tasarlanan bu minimal alanda; fotoğraflarınızı paylaşabilir, birbirinize gizli anlık notlar iliştirebilir, günün şarkısını belirleyebilir veya harita üzerinden birbirinizin canlı konumuna göz atabilirsiniz.
+              Turgay ve Sümeyra için tasarlanan bu minimal alanda; fotoğraflarınızı paylaşabilir, birbirinize aşk dolu anlık notlar iliştirebilir veya günün şarkısını belirleyebilirsiniz.
             </p>
           </div>
           <div className="bg-[#F9F7F2] border border-[#E5E2D9] rounded-sm px-4 py-3 text-xs text-[#2D2926] select-none hidden lg:block shrink-0">
@@ -125,11 +124,10 @@ export default function App() {
         {/* Dashboard Grid split */}
         <section className="grid grid-cols-1 lg:grid-cols-2 gap-8">
           
-          {/* Column 1: Featured visuals, song selections & tracking map */}
+          {/* Column 1: Featured visuals & song selections */}
           <div className="space-y-8">
             <FeaturedPhotos />
             <SongSection currentUser={sessionUser} partnerUser={partnerUser} />
-            <MapComponent currentUser={sessionUser} partnerUser={partnerUser} />
           </div>
 
           {/* Column 2: Love message board & logs */}

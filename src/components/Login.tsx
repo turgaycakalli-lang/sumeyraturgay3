@@ -33,9 +33,24 @@ export default function Login({ onLoginSuccess }: LoginProps) {
       // Store in session/localStorage
       localStorage.setItem('selected_partner', selectedPartner);
       onLoginSuccess(selectedPartner);
-    } catch (err) {
-      console.error(err);
-      setErrorOnSubmit('Firebase sunucusuna bağlanırken hata oluştu. Lütfen bağlantınızı kontrol edin.');
+    } catch (err: any) {
+      console.error('Firebase Auth Error:', err);
+      let userMessage = 'Firebase sunucusuna bağlanırken hata oluştu. Lütfen bağlantınızı kontrol edin.';
+      
+      if (err && typeof err === 'object') {
+        const code = err.code || '';
+        const message = err.message || '';
+        
+        if (code === 'auth/operation-not-allowed' || code === 'auth/admin-restricted-operation') {
+          userMessage = 'Firebase projenizde "Anonim Giriş" (Anonymous Auth) kapalı! Lütfen Firebase Console\'a giderek Build > Authentication > Sign-in method altından "Anonymous" (Anonim) sağlayıcısını etkinleştirin.';
+        } else if (code === 'auth/network-request-failed') {
+          userMessage = 'İnternet bağlantı hatası oluştu. Lütfen internetinizi ve Firebase yapılandırma bilgilerinizi kontrol edin.';
+        } else {
+          userMessage = `Firebase Bağlantı Hatası (${code}): ${message}`;
+        }
+      }
+      
+      setErrorOnSubmit(userMessage);
     } finally {
       setIsAuthenticating(false);
     }

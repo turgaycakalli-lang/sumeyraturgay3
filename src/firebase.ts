@@ -22,18 +22,22 @@ const customFirebaseConfig = {
 // Auto-fallback load of development config for the instant preview in AI Studio
 import appletConfig from '../firebase-applet-config.json';
 
-const activeConfig = {
-  apiKey: customFirebaseConfig.apiKey || appletConfig.apiKey,
-  authDomain: customFirebaseConfig.authDomain || appletConfig.authDomain,
-  projectId: customFirebaseConfig.projectId || appletConfig.projectId,
-  storageBucket: customFirebaseConfig.storageBucket || appletConfig.storageBucket,
-  messagingSenderId: customFirebaseConfig.messagingSenderId || appletConfig.messagingSenderId,
-  appId: customFirebaseConfig.appId || appletConfig.appId,
-  firestoreDatabaseId: customFirebaseConfig.firestoreDatabaseId || appletConfig.firestoreDatabaseId
-};
+const isCustomConfig = !!customFirebaseConfig.apiKey && customFirebaseConfig.apiKey.trim() !== "";
+
+const activeConfig = isCustomConfig ? {
+  apiKey: customFirebaseConfig.apiKey,
+  authDomain: customFirebaseConfig.authDomain,
+  projectId: customFirebaseConfig.projectId,
+  storageBucket: customFirebaseConfig.storageBucket,
+  messagingSenderId: customFirebaseConfig.messagingSenderId,
+  appId: customFirebaseConfig.appId,
+  firestoreDatabaseId: customFirebaseConfig.firestoreDatabaseId || undefined
+} : appletConfig;
 
 const app = initializeApp(activeConfig);
-export const db = getFirestore(app, activeConfig.firestoreDatabaseId);
+export const db = activeConfig.firestoreDatabaseId 
+  ? getFirestore(app, activeConfig.firestoreDatabaseId)
+  : getFirestore(app);
 export const auth = getAuth(app);
 
 // Standard error handling mechanism demanded by the firebase-integration skill

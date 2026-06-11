@@ -75,18 +75,88 @@ export default function SongSection({ currentUser, partnerUser }: SongSectionPro
     };
   }, [currentUser]);
 
+  // Dynamic oEmbed metadata fetcher for YouTube & Spotify links
+  const fetchSongMetadata = async (url: string) => {
+    let title = 'Günün Güzel Şarkısı';
+    let artist = 'Müzik Keşfi';
+
+    try {
+      const cleanUrl = url.trim();
+      if (!cleanUrl) {
+        return { title, artist };
+      }
+
+      const lowerUrl = cleanUrl.toLowerCase();
+      if (lowerUrl.includes('spotify.com')) {
+        const res = await fetch(`https://open.spotify.com/oembed?url=${encodeURIComponent(cleanUrl)}`);
+        if (res.ok) {
+          const data = await res.json();
+          if (data.title) {
+            const parts = data.title.split(' by ');
+            if (parts.length > 1) {
+              title = parts[0];
+              artist = parts[1];
+            } else {
+              title = data.title;
+              artist = data.provider_name || 'Spotify';
+            }
+          }
+        }
+      } else if (lowerUrl.includes('youtube.com') || lowerUrl.includes('youtu.be')) {
+        const res = await fetch(`https://www.youtube.com/oembed?url=${encodeURIComponent(cleanUrl)}&format=json`);
+        if (res.ok) {
+          const data = await res.json();
+          if (data.title) {
+            const parts = data.title.split(' - ');
+            if (parts.length > 1) {
+              artist = parts[0];
+              title = parts.slice(1).join(' - ');
+            } else {
+              title = data.title;
+              artist = data.author_name || 'YouTube';
+            }
+          }
+        }
+      } else {
+        try {
+          const parsed = new URL(cleanUrl);
+          title = parsed.pathname.split('/').pop() || 'Harika Bir Şarkı';
+          artist = parsed.hostname.replace('www.', '');
+        } catch {
+          title = 'Paylaşılan Şarkı';
+          artist = 'Müzik Bağlantısı';
+        }
+      }
+    } catch (err) {
+      console.warn('oEmbed fetch metadata failed: ', err);
+      try {
+        const parsed = new URL(url);
+        title = parsed.pathname.split('/').pop() || 'Harika Bir Şarkı';
+        artist = parsed.hostname.replace('www.', '');
+      } catch {
+        title = 'Paylaşılan Şarkı';
+        artist = 'Müzik Bağlantısı';
+      }
+    }
+    return { title, artist };
+  };
+
   const handleSaveSong = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!songTitle.trim() || !songArtist.trim()) return;
+    if (!songUrl.trim()) return;
 
     try {
       setIsSaving(true);
+      
+      // Fetch metadata dynamically
+      const metadata = await fetchSongMetadata(songUrl);
+      
       const docPath = `songs/${currentUser}`;
       await setDoc(doc(db, 'songs', currentUser), {
         user: currentUser,
-        songTitle: songTitle.trim(),
-        songArtist: songArtist.trim(),
-        songUrl: songUrl.trim() || '',
+        songTitle: metadata.title.trim(),
+        songArtist: metadata.artist.trim(),
+        songUrl: songUrl.trim(),
         updatedAt: serverTimestamp()
       });
       setIsEditing(false);
@@ -145,60 +215,32 @@ export default function SongSection({ currentUser, partnerUser }: SongSectionPro
               {currentUser} olarak Günün Şarkısını Güncelle
             </h3>
             
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="space-y-1">
-                <label className="text-[10px] font-bold tracking-widest text-[#2D2926]/50 uppercase">
-                  Şarkı Adı
-                </label>
-                <input
-                  type="text"
-                  id="song-title-input"
-                  value={songTitle}
-                  onChange={(e) => setSongTitle(e.target.value)}
-                  placeholder="Örn: Gitme Aklım Sende Kalır"
-                  className="w-full px-4 py-2.5 bg-white border border-[#E5E2D9] rounded-sm text-sm focus:outline-none focus:border-[#A39171] transition-all font-serif"
-                  required
-                />
-              </div>
-
-              <div className="space-y-1">
-                <label className="text-[10px] font-bold tracking-widest text-[#2D2926]/50 uppercase">
-                  Sanatçı
-                </label>
-                <input
-                  type="text"
-                  id="song-artist-input"
-                  value={songArtist}
-                  onChange={(e) => setSongArtist(e.target.value)}
-                  placeholder="Örn: Sezen Aksu"
-                  className="w-full px-4 py-2.5 bg-white border border-[#E5E2D9] rounded-sm text-sm focus:outline-none focus:border-[#A39171] transition-all font-sans"
-                  required
-                />
-              </div>
-            </div>
-
             <div className="space-y-1">
               <label className="text-[10px] font-bold tracking-widest text-[#2D2926]/50 uppercase">
-                Spotify/YouTube Dinleme Bağlantısı
+                Spotify veya YouTube Şarkı Bağlantısı (URL)
               </label>
               <input
                 type="url"
                 id="song-url-input"
                 value={songUrl}
                 onChange={(e) => setSongUrl(e.target.value)}
-                placeholder="https://open.spotify.com/track/... veya YouTube Linki"
+                placeholder="https://open.spotify.com/track/... veya YouTube Linki yapıştırın"
                 className="w-full px-4 py-2.5 bg-white border border-[#E5E2D9] rounded-sm text-xs focus:outline-none focus:border-[#A39171] transition-all font-mono"
+                required
               />
+              <p className="text-[10px] text-[#A39171] font-light mt-1">
+                * Şarkı ismi ve Sanatçı bilgileri yapıştırdığınız bağlantıdan otomatik olarak çözümlenerek önizleme ekranında gösterilecektir.
+              </p>
             </div>
 
             <button
               type="submit"
               id="song-submit-btn"
-              disabled={isSaving || !songTitle.trim() || !songArtist.trim()}
+              disabled={isSaving || !songUrl.trim()}
               className="w-full py-3 bg-[#2D2926] hover:bg-[#A39171] text-white text-xs font-bold uppercase tracking-widest rounded-sm flex items-center justify-center gap-1.5 transition-all cursor-pointer disabled:opacity-50"
             >
               <Save className="w-4 h-4" />
-              {isSaving ? 'Kaydediliyor...' : 'Günün Şarkısı Olarak Kaydet'}
+              {isSaving ? 'Bağlantı Çözümleniyor & Kaydediliyor...' : 'Günün Şarkısı Olarak Kaydet'}
             </button>
           </motion.form>
         ) : (
