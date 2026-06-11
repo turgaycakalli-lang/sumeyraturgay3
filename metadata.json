@@ -1,0 +1,10 @@
+{
+  "name": "Sümeyra & Turgay",
+  "description": "Sümeyra ve Turgay için özel, modern, şık ve minimal çift alanı uygulaması.",
+  "requestFramePermissions": [
+    "geolocation"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

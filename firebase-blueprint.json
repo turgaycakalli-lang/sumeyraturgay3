@@ -1,0 +1,77 @@
+{
+  "entities": {
+    "Photo": {
+      "title": "Photo",
+      "description": "An uploaded photo in either the shared album or general album.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "uploader": { "type": "string" },
+        "album": { "type": "string" },
+        "imageUrl": { "type": "string" },
+        "description": { "type": "string" },
+        "date": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "uploader", "album", "imageUrl", "description", "date", "createdAt"]
+    },
+    "Note": {
+      "title": "Note",
+      "description": "A simple written note from one partner to another.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "sender": { "type": "string" },
+        "recipient": { "type": "string" },
+        "content": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "sender", "recipient", "content", "createdAt"]
+    },
+    "Song": {
+      "title": "Song",
+      "description": "Selected song of the day with title, artist, and link.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "user": { "type": "string" },
+        "songTitle": { "type": "string" },
+        "songArtist": { "type": "string" },
+        "songUrl": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "user", "songTitle", "songArtist", "songUrl", "updatedAt"]
+    },
+    "Location": {
+      "title": "Location",
+      "description": "Shared location coordinates of Sümeyra or Turgay.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "user": { "type": "string" },
+        "latitude": { "type": "number" },
+        "longitude": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "user", "latitude", "longitude", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "photos/{photoId}": {
+      "schema": "Photo",
+      "description": "The collection of images with dates and descriptions."
+    },
+    "notes/{noteId}": {
+      "schema": "Note",
+      "description": "The collection of partner notes."
+    },
+    "songs/{songId}": {
+      "schema": "Song",
+      "description": "Selections for the Song of the Day by both users."
+    },
+    "locations/{locationId}": {
+      "schema": "Location",
+      "description": "Last known coordinates for each partner."
+    }
+  }
+}

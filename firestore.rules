@@ -1,0 +1,29 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Photos: Authorized users can read, write, update, and delete
+    match /photos/{photoId} {
+      allow read, write: if request.auth != null;
+    }
+
+    // Notes: Authorized users can read, write, update, and delete
+    match /notes/{noteId} {
+      allow read, write: if request.auth != null;
+    }
+
+    // Songs: Authorized users can read and write song of the day
+    match /songs/{songId} {
+      allow read, write: if request.auth != null;
+    }
+
+    // Locations: Authorized users can read and write locations
+    match /locations/{locationId} {
+      allow read, write: if request.auth != null;
+    }
+  }
+}
